@@ -1,0 +1,21 @@
+[project]
+name = "aml-jira-report"
+version = "0.1.0"
+description = "Project report assistant with JIRA snapshot integration"
+requires-python = ">=3.10"
+dependencies = [
+    "Django>=5.2,<5.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "pytest-django>=4.9,<5",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["apps", "tests"]
+addopts = "-q"
+

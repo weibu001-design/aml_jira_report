@@ -1,0 +1,18 @@
+{% extends "projects/project_base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block project_content %}
+<div class="page-title"><div><h1>{{ project.name }}</h1><p>项目工作台</p></div><a class="button" href="{% url 'jira_sync:query' project.id %}">查询 JIRA Issue</a></div>
+<div class="metric-grid">
+  <section class="metric"><span>草稿报告</span><strong>{{ draft_count }}</strong></section>
+  <section class="metric"><span>已发布报告</span><strong>{{ published_count }}</strong></section>
+  <section class="metric"><span>报告内 Issue</span><strong>{{ issue_count }}</strong></section>
+  <section class="metric"><span>最近同步</span><strong class="small-value">{{ latest_sync.created_at|default:"尚未同步" }}</strong></section>
+</div>
+<section class="card">
+  <div class="section-title"><h2>最近报告</h2><a href="{% url 'reports:create' %}?project={{ project.id }}">新建报告</a></div>
+  <table><thead><tr><th>报告</th><th>周期</th><th>状态</th></tr></thead><tbody>
+  {% for report in reports %}<tr><td><a href="{% url 'reports:detail' report.id %}">{{ report.title }}</a></td><td>{{ report.period_start }}～{{ report.period_end }}</td><td>{{ report.get_status_display }}</td></tr>
+  {% empty %}<tr><td colspan="3">尚无报告。</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "projects/project_base.html" %}
+{% block title %}JIRA Issue 查询{% endblock %}
+{% block project_content %}
+<div class="page-title"><div><h1>JIRA Issue 查询</h1><p>选择方案或输入 JQL，预览后再导入草稿报告。</p></div><a class="button secondary" href="{% url 'jira_sync:settings' project.id %}">接入设置</a></div>
+<div class="query-layout">
+  <section class="card">
+    <h2>执行查询</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="query">
+      <p><label>查询方案</label><select name="preset_id"><option value="">自定义 JQL</option>{% for preset in presets %}<option value="{{ preset.id }}">{{ preset.name }}{% if preset.is_default %}（默认）{% endif %}</option>{% endfor %}</select></p>
+      <p><label>高级 JQL</label><textarea name="jql" rows="6" placeholder="留空时使用所选方案的 JQL"></textarea></p>
+      <button type="submit">查询并预览</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>保存查询方案</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="save_preset">{{ preset_form.as_p }}<button class="secondary" type="submit">保存方案</button></form>
+  </section>
+</div>
+{% if run %}
+<section class="card result-card">
+  <div class="section-title"><div><h2>查询结果</h2><p>{{ run.result_count }} 条 · {{ run.created_at }}</p></div><code>{{ run.executed_jql }}</code></div>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="import"><input type="hidden" name="run_id" value="{{ run.id }}">
+    <div class="import-mode">
+      <span>&#23548;&#20837;&#26041;&#24335;</span>
+      <label><input type="radio" name="import_mode" value="append" checked> &#36861;&#21152; / &#26356;&#26032;&#21516; Key</label>
+      <label><input type="radio" name="import_mode" value="replace"> &#35206;&#30422;&#26412;&#25253;&#21578;&#24050;&#26377; Issue</label>
+    </div>    <div class="import-bar"><label>目标草稿报告</label><select name="report_id" required><option value="">请选择</option>{% for report in draft_reports %}<option value="{{ report.id }}">{{ report.title }}</option>{% endfor %}</select><button type="submit">导入选中 Issue</button></div>
+    <div class="table-scroll"><table><thead><tr><th><input type="checkbox" onclick="document.querySelectorAll('.issue-check').forEach(x => x.checked=this.checked)"></th><th>Key</th><th>标题</th><th>优先级</th><th>状态</th><th>责任人</th><th>模块</th></tr></thead><tbody>
+    {% for issue in preview_rows %}<tr><td><input class="issue-check" type="checkbox" name="issue_keys" value="{{ issue.key }}"></td><td><a target="_blank" rel="noopener" href="{{ project.jira_base_url }}/browse/{{ issue.key }}">{{ issue.key }}</a></td><td>{{ issue.summary }}</td><td>{{ issue.priority|default:"-" }}</td><td>{{ issue.status|default:"-" }}</td><td>{{ issue.assignee|default:"未分配" }}</td><td>{{ issue.module|default:"-" }}</td></tr>
+    {% empty %}<tr><td colspan="7">没有匹配的 Issue。</td></tr>{% endfor %}
+    </tbody></table></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

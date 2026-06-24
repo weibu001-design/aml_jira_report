@@ -1,0 +1,23 @@
+{% extends "projects/project_base.html" %}
+{% block title %}JIRA 登录与接入设置{% endblock %}
+{% block project_content %}
+<div class="page-title"><div><h1>JIRA 登录与接入设置</h1><p>支持 API Token 和账号密码两种方式，凭据均加密保存且不会回显。</p></div></div>
+{% if project.jira_config.has_saved_token %}
+<div class="credential-status success"><strong>已保存加密 {{ project.jira_config.saved_credential_label }}</strong><span>更新时间：{{ project.jira_config.credential_updated_at }}</span></div>
+{% else %}
+<div class="credential-status"><strong>尚未保存登录凭据</strong><span>也可以使用对应的服务器环境变量。</span></div>
+{% endif %}
+<section class="card form-card">
+  <form method="post">{% csrf_token %}
+    <h2>JIRA 项目连接</h2>
+    {{ project_form.as_p }}
+    <h2>认证方式</h2>
+    <p class="help">JIRA Cloud 推荐“邮箱 + API Token”；密码方式用于允许 Basic Auth 的 Jira Server/Data Center。</p>
+    {{ config_form.as_p }}
+    <div class="actions">
+      <button type="submit" name="action" value="save">保存配置</button>
+      <button class="secondary" type="submit" name="action" value="save_test">保存并测试连接</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

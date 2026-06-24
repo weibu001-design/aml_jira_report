@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block shell %}
+<div class="workspace-shell">
+  <aside class="sidebar">
+    <div class="project-switch"><small>当前项目</small><strong>{{ project.name }}</strong><span>{{ project.code }}</span></div>
+    <a href="{% url 'projects:workspace' project.id %}">项目概览</a>
+    <a href="{% url 'reports:create' %}?project={{ project.id }}">新建报告</a>
+    <a href="{% url 'jira_sync:query' project.id %}">JIRA Issue 查询</a>
+    <a href="{% url 'jira_sync:settings' project.id %}">JIRA 接入设置</a>
+    <a href="{% url 'projects:list' %}">切换项目</a>
+  </aside>
+  <main class="workspace-content">
+    {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% block project_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

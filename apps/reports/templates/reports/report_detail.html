@@ -1,0 +1,28 @@
+{% extends "projects/project_base.html" %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block project_content %}
+<div class="page-title">
+  <div><h1>{{ report.title }}</h1><p>{{ report.period_start }}～{{ report.period_end }} · {{ report.get_status_display }}</p></div>
+  <div class="actions">
+    {% if report.status == 'draft' %}<a class="button secondary" href="{% url 'reports:edit' report.id %}">编辑报告</a>{% endif %}
+    {% if report.status == 'draft' %}<a class="button secondary" href="{% url 'jira_sync:query' report.project.id %}">选择 Issue 导入</a>{% endif %}
+    <a class="button secondary" href="{% url 'mail_export:html' report.id %}">导出邮件 HTML</a>
+    {% if report.status == 'draft' %}<form method="post" action="{% url 'reports:publish' report.id %}">{% csrf_token %}<button>发布报告</button></form>{% endif %}
+  </div>
+</div>
+<div class="grid">
+  {% for section in report.sections.all %}
+    <section class="card {% if section.section_type == 'critical_issues' or section.section_type == 'next_week_plan' %}full{% endif %}">
+      <h2>{{ forloop.counter }}. {{ section.get_section_type_display }}</h2>
+      {{ section.content|linebreaks|default:"未填写" }}
+      {% if section.section_type == 'critical_issues' %}
+      <div class="section-title"><p>共 {{ report.jira_issues.count }} 条；导入后保存为当前报告的独立快照。</p><a href="{% url 'jira_sync:query' report.project.id %}">重新查询</a></div>
+      <div class="table-scroll"><table><thead><tr><th>Key</th><th>标题</th><th>优先级</th><th>状态</th><th>责任人</th><th>模块</th><th>同步时间</th></tr></thead>
+      <tbody>{% for issue in report.jira_issues.all %}<tr><td><a target="_blank" rel="noopener" href="{{ report.project.jira_base_url }}/browse/{{ issue.jira_key }}">{{ issue.jira_key }}</a></td><td>{{ issue.summary }}</td><td>{{ issue.priority|default:"-" }}</td><td>{{ issue.status }}</td><td>{{ issue.assignee|default:"未分配" }}</td><td>{{ issue.module|default:"-" }}</td><td>{{ issue.synced_at }}</td></tr>{% empty %}<tr><td colspan="7">尚未导入 JIRA Issue。</td></tr>{% endfor %}</tbody></table></div>
+      {% endif %}
+    </section>
+  {% empty %}
+    <section class="card full"><p>报告模块尚未填写。</p><a class="button" href="{% url 'reports:edit' report.id %}">开始填写</a></section>
+  {% endfor %}
+</div>
+{% endblock %}

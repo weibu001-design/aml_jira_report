@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}编辑 {{ report.title }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>编辑报告内容</h1>
+  <p>{{ report.title }}</p>
+  <form method="post">
+    {% csrf_token %}
+    {% for name, label, value in fields %}
+      <p><label for="id_{{ name }}">{{ forloop.counter }}. {{ label }}</label>
+      <textarea id="id_{{ name }}" name="{{ name }}" rows="5">{{ value }}</textarea></p>
+    {% endfor %}
+    <button type="submit">保存全部模块</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Jira{% endblock %}
+{% block content %}
+<div class="page-title">
+  <div>
+    <h1>Jira</h1>
+    <p>&#38598;&#20013;&#31649;&#29702;&#21508;&#39033;&#30446;&#30340; Jira Issue &#26597;&#35810;&#21644;&#25509;&#20837;&#35774;&#32622;&#12290;</p>
+  </div>
+</div>
+
+<section class="jira-entry-grid">
+  {% for project in projects %}
+    <article class="card jira-entry-card">
+      <div>
+        <h2>{{ project.name }}</h2>
+        <p>{{ project.code }}{% if project.jira_project_key %} &middot; Jira Key: {{ project.jira_project_key }}{% endif %}</p>
+      </div>
+      <div class="jira-entry-status">
+        {% if project.jira_base_url %}
+          <span class="status green">&#24050;&#37197;&#32622;&#22320;&#22336;</span>
+        {% else %}
+          <span class="status amber">&#26410;&#37197;&#32622;&#22320;&#22336;</span>
+        {% endif %}
+        {% if project.jira_config.has_saved_token %}
+          <span class="status green">&#24050;&#20445;&#23384;&#20973;&#25454;</span>
+        {% else %}
+          <span class="status amber">&#26410;&#20445;&#23384;&#20973;&#25454;</span>
+        {% endif %}
+      </div>
+      <div class="actions">
+        <a class="button" href="{% url 'jira_sync:query' project.id %}">Issue &#26597;&#35810;</a>
+        <a class="button secondary" href="{% url 'jira_sync:settings' project.id %}">&#25509;&#20837;&#35774;&#32622;</a>
+      </div>
+    </article>
+  {% empty %}
+    <section class="card">
+      <h2>&#36824;&#27809;&#26377;&#39033;&#30446;</h2>
+      <p class="help">&#20808;&#21019;&#24314;&#39033;&#30446;&#65292;&#20877;&#37197;&#32622;&#23545;&#24212;&#30340; Jira &#22320;&#22336;&#12289;&#36134;&#21495;&#21644;&#26597;&#35810;&#26041;&#26696;&#12290;</p>
+      <a class="button" href="{% url 'projects:create' %}">&#26032;&#24314;&#39033;&#30446;</a>
+    </section>
+  {% endfor %}
+</section>
+{% endblock %}
